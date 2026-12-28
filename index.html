@@ -457,3 +457,11 @@ updateHUD();
 </script>
 </body>
 </html>
+
+const deadGround={
+ grass:new Set(),
+ dirt:new Set(
+
+ if(deadGround[hit.object===ground?"grass":"dirt"].has(id))return;
+
+ deadGround[hit.object===ground?"grass":"dirt"].add(id);
