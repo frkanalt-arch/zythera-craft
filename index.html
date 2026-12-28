@@ -131,7 +131,10 @@ ground.instanceMatrix.needsUpdate=true;
 dirt.instanceMatrix.needsUpdate=true;
 scene.add(ground,dirt);
 
-const deadGround=new Set();
+const deadGround = {
+  grass: new Set(),
+  dirt: new Set()
+};
 
 function addBlock(x,y,z,type){
  const b=new THREE.Mesh(cube,mats[type]);
@@ -237,7 +240,10 @@ document.addEventListener("mousedown",e=>{
  if(hit.object===ground||hit.object===dirt){
   const id=hit.instanceId;
   if(id===undefined)return;
-  if(deadGround.has(id))return;
+  ifconst groundType =
+  hit.object === ground ? "grass" : "dirt";
+
+if (deadGround[groundType].has(id)) return;return;
 
   const p=coords[id];
   x=p.x;
@@ -251,7 +257,7 @@ document.addEventListener("mousedown",e=>{
    empty.updateMatrix();
    hit.object.setMatrixAt(id,empty.matrix);
    hit.object.instanceMatrix.needsUpdate=true;
-   deadGround.add(id);
+  deadGround[groundType].add(id);
    inventory[type]++;
    updateHUD();
   }
