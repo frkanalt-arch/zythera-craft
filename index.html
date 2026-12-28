@@ -1,395 +1,3 @@
-let isim = "ZYTHERA";
-
-console.log("🔥 Hoş geldin" + isim + "!");
-
-for (let i=1;i <= 10; i++) {
-      console.log("Seviye " + i + " 🚀");
-}
-
-console.log("EFSANE MOD AKTİF! ⚡");
-
-<!DOCTYPE html>
-<html>
-<head>
-<title>Mini Minecraft</title>
-<style>
-body {
-  background: #222;
-  text-align: center;
-  color: white;
-  font-family: Arial;
-}
-#game {
-  display: grid;
-  grid-template-columns: repeat(10, 40px);
-  justify-content: center;
-  gap: 2px;
-}
-.block {
-  width: 40px;
-  height: 40px;
-  background: #55aa33;
-  cursor: pointer;
-  border: 2px solid #333;
-}
-.block.dirt {
-  background: #88552b;
-}
-.block.air {
-  background: #87ceeb;
-}
-</style>
-</head>
-<body>
-
-<h1>⛏️ MINI MINECRAFT</h1>
-<p>Bloklara tıklayarak kır veya koy!</p>
-
-<div id="game"></div>
-
-<script>
-const game = document.getElementById("game");
-
-for(let i = 0; i < 100; i++) {
-  let block = document.createElement("div");
-
-  block.className = "block";
-
-  if(i >= 50) {
-    block.classList.add("dirt");
-  }
-
-  block.onclick = function() {
-    if(block.classList.contains("air")) {
-      block.className = "block";
-    } else {
-      block.className = "block air";
-    }
-  };
-
-  game.appendChild(block);
-}
-</script>
-
-</body>
-</html>
-
-<!DOCTYPE html>
-<html lang="tr">
-<head>
-<meta charset="UTF-8">
-<title>ZYTHERA MINECRAFT 3D</title>
-<style>
-body { margin:0; overflow:hidden; font-family:Arial; }
-#info {
- position:absolute; top:15px; width:100%;
- text-align:center; color:white;
- font-size:22px; text-shadow:2px 2px black;
- pointer-events:none;
-}
-#start {
- position:absolute; top:50%; left:50%;
- transform:translate(-50%,-50%);
- padding:18px 30px; font-size:22px;
- background:green; color:white; border:0;
- cursor:pointer;
-}
-#cross {
- position:absolute; top:50%; left:50%;
- color:white; font-size:25px;
- transform:translate(-50%,-50%);
- pointer-events:none;
-}
-</style>
-</head>
-<body>
-
-<div id="info">🌍 ZYTHERA MINECRAFT 3D</div>
-<div id="cross">+</div>
-<button id="start">OYUNA BAŞLA</button>
-
-<script type="module">
-import * as THREE from
-'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
-
-import { PointerLockControls } from
-'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/controls/PointerLockControls.js';
-
-const scene = new THREE.Scene();
-scene.background = new THREE.Color(0x87ceeb);
-
-const camera = new THREE.PerspectiveCamera(
-75, window.innerWidth/window.innerHeight, 0.1, 1000
-);
-
-camera.position.set(0, 3, 8);
-
-const renderer = new THREE.WebGLRenderer({antialias:true});
-renderer.setSize(window.innerWidth,window.innerHeight);
-document.body.appendChild(renderer.domElement);
-
-const controls = new PointerLockControls(camera,document.body);
-
-document.getElementById("start").onclick = () => controls.lock();
-
-controls.addEventListener("lock",()=>{
- document.getElementById("start").style.display="none";
-});
-
-controls.addEventListener("unlock",()=>{
- document.getElementById("start").style.display="block";
-});
-
-scene.add(new THREE.HemisphereLight(0xffffff,0x555555,2));
-
-const sun = new THREE.DirectionalLight(0xffffff,2);
-sun.position.set(10,20,10);
-scene.add(sun);
-
-const geometry = new THREE.BoxGeometry(1,1,1);
-
-const materials = {
- grass: new THREE.MeshLambertMaterial({color:0x44aa22}),
- dirt: new THREE.MeshLambertMaterial({color:0x885533}),
- wood: new THREE.MeshLambertMaterial({color:0x754321}),
- leaves: new THREE.MeshLambertMaterial({color:0x117722})
-};
-
-const blocks = [];
-
-function addBlock(x,y,z,type) {
- const block = new THREE.Mesh(geometry,materials[type]);
- block.position.set(x,y,z);
- block.userData.type=type;
- scene.add(block);
- blocks.push(block);
-}
-
-function removeBlock(block) {
- scene.remove(block);
- blocks.splice(blocks.indexOf(block),1);
-}
-
-// Dünya oluştur
-for(let x=-10;x<=10;x++){
- for(let z=-10;z<=10;z++){
-  addBlock(x,0,z,"grass");
-  addBlock(x,-1,z,"dirt");
- }
-}
-
-// Ağaçlar
-function tree(x,z){
- for(let y=1;y<=3;y++) addBlock(x,y,z,"wood");
-
- for(let dx=-1;dx<=1;dx++){
-  for(let dz=-1;dz<=1;dz++){
-   for(let y=3;y<=4;y++){
-    addBlock(x+dx,y,z+dz,"leaves");
-   }
-  }
- }
-}
-
-tree(4,3);
-tree(-5,-3);
-tree(6,-6);
-tree(-7,5);
-
-// Kontroller
-const keys={};
-
-document.addEventListener("keydown",e=>{
- keys[e.code]=true;
-});
-
-document.addEventListener("keyup",e=>{
- keys[e.code]=false;
-});
-
-let velocityY=0;
-let onGround=false;
-
-function animate(){
- requestAnimationFrame(animate);
-
- if(controls.isLocked){
-  const speed=0.12;
-
-  if(keys["KeyW"]) controls.moveForward(speed);
-  if(keys["KeyS"]) controls.moveForward(-speed);
-  if(keys["KeyA"]) controls.moveRight(-speed);
-  if(keys["KeyD"]) controls.moveRight(speed);
-
-  if(keys["Space"] && onGround){
-   velocityY=0.16;
-   onGround=false;
-  }
-
-  velocityY-=0.008;
-  camera.position.y+=velocityY;
-
-  if(camera.position.y<1.7){
-   camera.position.y=1.7;
-   velocityY=0;
-   onGround=true;
-  }
- }
-
- renderer.render(scene,camera);
-}
-
-animate();
-
-// Blok kırma ve koyma
-const raycaster=new THREE.Raycaster();
-const center=new THREE.Vector2(0,0);
-
-document.addEventListener("mousedown",e=>{
- if(!controls.isLocked) return;
-
- raycaster.setFromCamera(center,camera);
- const hits=raycaster.intersectObjects(blocks);
-
- if(hits.length>0){
-  const hit=hits[0];
-
-  if(e.button===0){
-   removeBlock(hit.object);
-  }
-
-  if(e.button===2){
-   const p=hit.object.position.clone();
-   const n=hit.face.normal;
-
-   addBlock(
-    p.x+n.x,
-    p.y+n.y,
-    p.z+n.z,
-    "grass"
-   );
-  }
- }
-});
-
-document.addEventListener("contextmenu",e=>e.preventDefault());
-
-window.addEventListener("resize",()=>{
- camera.aspect=window.innerWidth/window.innerHeight;
- camera.updateProjectionMatrix();
- renderer.setSize(window.innerWidth,window.innerHeight);
-});
-</script>
-</body>
-</html>
-// ZYTHERA MINECRAFT 2.0
-
-let health = 20;
-let hunger = 20;
-let inventory = {
-  grass: 10,
-  dirt: 20,
-  wood: 5,
-  stone: 0
-};
-
-let selectedBlock = "grass";
-
-function updateHUD() {
-  document.getElementById("info").innerHTML = `
-    🌍 ZYTHERA MINECRAFT
-    <br>❤️ Can: ${health}/20
-    <br>🍗 Açlık: ${hunger}/20
-    <br>🎒 Envanter: ${JSON.stringify(inventory)}
-    <br>🧱 Seçili: ${selectedBlock}
-  `;
-}
-
-// Envanterden blok seç
-document.addEventListener("keydown", e => {
-  if(e.key === "1") selectedBlock = "grass";
-  if(e.key === "2") selectedBlock = "dirt";
-  if(e.key === "3") selectedBlock = "wood";
-  if(e.key === "4") selectedBlock = "stone";
-
-  updateHUD();
-});
-
-// Blok koyma
-function placeSelectedBlock(x,y,z) {
-  if(inventory[selectedBlock] > 0) {
-    addBlock(x,y,z,selectedBlock);
-    inventory[selectedBlock]--;
-    updateHUD();
-  }
-}
-
-// Blok kırma ödülü
-function collectBlock(type) {
-  if(inventory[type] !== undefined) {
-    inventory[type]++;
-    updateHUD();
-  }
-}
-
-// Açlık sistemi
-setInterval(() => {
-  if(hunger > 0) hunger--;
-  else if(health > 0) health--;
-
-  updateHUD();
-}, 15000);
-
-// Zombi oluştur
-const zombies = [];
-
-function createZombie(x,z) {
-  const zombie = new THREE.Mesh(
-    new THREE.BoxGeometry(0.8,1.8,0.8),
-    new THREE.MeshLambertMaterial({color:0x22aa22})
-  );
-
-  zombie.position.set(x,1,z);
-  scene.add(zombie);
-  zombies.push(zombie);
-}
-
-createZombie(5,5);
-createZombie(-5,-5);
-createZombie(8,-3);
-
-// Zombileri hareket ettir
-function moveZombies() {
-  zombies.forEach(zombie => {
-    const direction = new THREE.Vector3()
-      .subVectors(camera.position,zombie.position);
-
-    direction.y=0;
-
-    if(direction.length()>1.5) {
-      direction.normalize();
-      zombie.position.addScaledVector(direction,0.025);
-    }
-  });
-}
-
-// Oyuncuya saldırı
-function zombieAttack() {
-  zombies.forEach(zombie => {
-    if(zombie.position.distanceTo(camera.position)<1.5) {
-      health=Math.max(0,health-1);
-      updateHUD();
-    }
-  });
-}
-
-setInterval(zombieAttack,1000);
-
-// Güncelleme
-const oldAnimate = animate;
-
-updateHUD();
-
 <!DOCTYPE html>
 <html lang="tr">
 <head>
@@ -398,39 +6,37 @@ updateHUD();
 <title>ZYTHERA CRAFT 3.0</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;overflow:hidden;background:#87ceeb;font-family:Arial}
+body{margin:0;overflow:hidden;font-family:Arial;background:#87ceeb}
 canvas{display:block}
-#hud{position:fixed;top:10px;left:10px;color:white;
-text-shadow:2px 2px 3px black;font-weight:bold;font-size:17px;
-pointer-events:none;line-height:1.8}
-#title{position:fixed;top:10px;width:100%;text-align:center;
-color:white;font-size:23px;text-shadow:2px 2px 4px black;
-pointer-events:none}
+#title{position:fixed;top:12px;width:100%;text-align:center;
+color:white;font-size:22px;font-weight:bold;text-shadow:2px 2px 4px black;pointer-events:none}
+#hud{position:fixed;top:15px;left:15px;color:white;
+font-weight:bold;text-shadow:2px 2px 3px black;line-height:1.8;pointer-events:none}
 #cross{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);
-color:white;font-size:27px;text-shadow:1px 1px black;pointer-events:none}
+color:white;font-size:25px;text-shadow:1px 1px black;pointer-events:none}
 #start{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);
-padding:20px 35px;background:#319b37;color:white;border:3px solid white;
-font-size:23px;font-weight:bold;cursor:pointer;border-radius:10px}
-#bar{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);
-display:flex;gap:5px}
-.slot{width:55px;height:55px;background:#333b;border:3px solid #aaa;
-color:white;text-align:center;padding-top:7px;font-size:12px}
-.slot.active{border:3px solid yellow;background:#777d}
-#help{position:fixed;bottom:90px;left:10px;color:white;
-text-shadow:2px 2px black;font-size:13px;line-height:1.6}
-#dead{display:none;position:fixed;inset:0;background:#000c;
-color:white;text-align:center;padding-top:20vh;font-size:30px}
-#dead button{padding:12px 25px;font-size:18px;cursor:pointer}
+padding:18px 35px;background:#259c38;color:white;border:3px solid white;
+border-radius:9px;font-size:22px;font-weight:bold;cursor:pointer;z-index:5}
+#bar{position:fixed;bottom:15px;left:50%;transform:translateX(-50%);
+display:flex;gap:4px}
+.slot{width:53px;height:53px;background:#222b;border:3px solid #aaa;
+color:white;text-align:center;padding-top:5px;font-size:12px}
+.slot.active{border-color:yellow;background:#777d}
+#help{position:fixed;bottom:80px;left:12px;color:white;
+font-size:13px;line-height:1.6;text-shadow:2px 2px 3px black;pointer-events:none}
+#dead{display:none;position:fixed;inset:0;background:#000d;color:white;
+text-align:center;padding-top:20vh;z-index:10}
+#dead button{padding:14px 25px;font-size:18px}
 </style>
 </head>
 <body>
 
 <div id="title">⚔️ ZYTHERA CRAFT 3.0</div>
 <div id="hud">
-❤️ <span id="health">20</span>/20<br>
-🍗 <span id="hunger">20</span>/20<br>
+❤️ Can: <span id="hp">20</span>/20<br>
+🍗 Açlık: <span id="food">20</span>/20<br>
 🌍 SURVIVAL<br>
-🧟 <span id="enemyCount">0</span> ZOMBİ
+🧟 Zombi: <span id="zc">8</span>
 </div>
 <div id="cross">+</div>
 <div id="help">
@@ -440,14 +46,12 @@ SHIFT: Koş<br>
 Sol tık: Blok kır<br>
 Sağ tık: Blok koy<br>
 F: Kılıçla saldır<br>
-1-5: Blok seç
+1-5: Envanter
 </div>
 <div id="bar"></div>
-
 <button id="start">OYUNA BAŞLA</button>
-
 <div id="dead">
-<h1>💀 ÖLDÜN!</h1>
+<h1>💀 OYUN BİTTİ</h1>
 <p>ZYTHERA CRAFT</p>
 <button onclick="location.reload()">YENİDEN BAŞLA</button>
 </div>
@@ -459,16 +63,15 @@ import * as THREE from
 import {PointerLockControls} from
 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/controls/PointerLockControls.js';
 
-// AYARLAR
-const SIZE=100;
+// SAHNE
 const scene=new THREE.Scene();
 scene.background=new THREE.Color(0x87ceeb);
-scene.fog=new THREE.Fog(0x87ceeb,35,100);
+scene.fog=new THREE.Fog(0x87ceeb,45,120);
 
 const camera=new THREE.PerspectiveCamera(
 75,innerWidth/innerHeight,0.1,200
 );
-camera.position.set(0,2.7,5);
+camera.position.set(0,2,5);
 
 const renderer=new THREE.WebGLRenderer({antialias:true});
 renderer.setSize(innerWidth,innerHeight);
@@ -478,130 +81,119 @@ document.body.appendChild(renderer.domElement);
 const controls=new PointerLockControls(camera,document.body);
 
 document.getElementById("start").onclick=()=>controls.lock();
-
 controls.addEventListener("lock",()=>{
  document.getElementById("start").style.display="none";
 });
-
 controls.addEventListener("unlock",()=>{
- if(health>0)
- document.getElementById("start").style.display="block";
+ if(!dead)document.getElementById("start").style.display="block";
 });
 
-// IŞIKLAR
-scene.add(new THREE.HemisphereLight(0xffffff,0x526b39,2));
-
+// IŞIK
+scene.add(new THREE.HemisphereLight(0xffffff,0x667744,2));
 const sun=new THREE.DirectionalLight(0xffffff,2);
 sun.position.set(40,70,30);
 scene.add(sun);
 
-// MATERYALLER
-const materials={
- grass:new THREE.MeshLambertMaterial({color:0x42a52b}),
+// BLOKLAR
+const cube=new THREE.BoxGeometry(1,1,1);
+const mats={
+ grass:new THREE.MeshLambertMaterial({color:0x43a52b}),
  dirt:new THREE.MeshLambertMaterial({color:0x89552e}),
  stone:new THREE.MeshLambertMaterial({color:0x888888}),
  wood:new THREE.MeshLambertMaterial({color:0x754321}),
  leaves:new THREE.MeshLambertMaterial({color:0x187a25})
 };
 
-const geo=new THREE.BoxGeometry(1,1,1);
-const blocks=[];
-const blockMap=new Map();
+const dynamicBlocks=[];
+const half=50;
+const dummy=new THREE.Object3D();
+const coords=[];
+const ground=new THREE.InstancedMesh(cube,mats.grass,10000);
+const dirt=new THREE.InstancedMesh(cube,mats.dirt,10000);
 
-function key(x,y,z){
- return `${x},${y},${z}`;
+let index=0;
+for(let x=-half;x<half;x++){
+ for(let z=-half;z<half;z++){
+  coords.push({x,y:0,z});
+
+  dummy.position.set(x,0,z);
+  dummy.updateMatrix();
+  ground.setMatrixAt(index,dummy.matrix);
+
+  dummy.position.set(x,-1,z);
+  dummy.updateMatrix();
+  dirt.setMatrixAt(index,dummy.matrix);
+
+  index++;
+ }
 }
+ground.instanceMatrix.needsUpdate=true;
+dirt.instanceMatrix.needsUpdate=true;
+scene.add(ground,dirt);
+
+const deadGround=new Set();
 
 function addBlock(x,y,z,type){
- const k=key(x,y,z);
- if(blockMap.has(k))return null;
-
- const b=new THREE.Mesh(geo,materials[type]);
+ const b=new THREE.Mesh(cube,mats[type]);
  b.position.set(x,y,z);
  b.userData.type=type;
  scene.add(b);
- blocks.push(b);
- blockMap.set(k,b);
+ dynamicBlocks.push(b);
  return b;
 }
 
-function removeBlock(b){
+function removeDynamic(b){
  scene.remove(b);
- blocks.splice(blocks.indexOf(b),1);
- blockMap.delete(key(
- b.position.x,b.position.y,b.position.z
- ));
-}
-
-// DEVASA DÜNYA
-const half=SIZE/2;
-
-for(let x=-half;x<half;x++){
- for(let z=-half;z<half;z++){
-  addBlock(x,0,z,"grass");
-  addBlock(x,-1,z,"dirt");
- }
+ const i=dynamicBlocks.indexOf(b);
+ if(i>=0)dynamicBlocks.splice(i,1);
 }
 
 // AĞAÇLAR
 function tree(x,z){
  for(let y=1;y<=4;y++)addBlock(x,y,z,"wood");
-
- for(let dx=-2;dx<=2;dx++){
-  for(let dz=-2;dz<=2;dz++){
+ for(let dx=-1;dx<=1;dx++){
+  for(let dz=-1;dz<=1;dz++){
    for(let y=3;y<=5;y++){
-    if(Math.abs(dx)+Math.abs(dz)<4)
     addBlock(x+dx,y,z+dz,"leaves");
    }
   }
  }
 }
 
-for(let i=0;i<90;i++){
+for(let i=0;i<55;i++){
  const x=Math.floor(Math.random()*80)-40;
  const z=Math.floor(Math.random()*80)-40;
  if(Math.abs(x)<5&&Math.abs(z)<5)continue;
  tree(x,z);
 }
 
-// TAŞ YATAKLARI
+// TAŞLAR
 for(let i=0;i<35;i++){
- const x=Math.floor(Math.random()*70)-35;
- const z=Math.floor(Math.random()*70)-35;
+ const x=Math.floor(Math.random()*80)-40;
+ const z=Math.floor(Math.random()*80)-40;
  addBlock(x,1,z,"stone");
 }
 
 // ENVANTER
-const inventory={
- grass:30,dirt:30,wood:10,stone:10
-};
-
-let selected="grass";
-let health=20;
-let hunger=20;
-let dead=false;
-
-const names=["grass","dirt","wood","stone"];
+const types=["grass","dirt","wood","stone","sword"];
 const icons=["🟩","🟫","🪵","🪨","⚔️"];
+const inventory={grass:20,dirt:20,wood:10,stone:10};
+let selected="grass";
 
-function drawBar(){
+function updateHUD(){
+ document.getElementById("hp").textContent=health;
+ document.getElementById("food").textContent=hunger;
+ document.getElementById("zc").textContent=zombies.length;
+
  const bar=document.getElementById("bar");
  bar.innerHTML="";
 
- icons.forEach((icon,i)=>{
+ types.forEach((t,i)=>{
   const slot=document.createElement("div");
-  slot.className="slot"+(i===names.indexOf(selected)?" active":"");
-  if(i===4)slot.className="slot"+(selected==="sword"?" active":"");
-  slot.innerHTML=icon+"<br>"+(i===4?"Kılıç":inventory[names[i]]);
+  slot.className="slot"+(selected===t?" active":"");
+  slot.innerHTML=icons[i]+"<br>"+(t==="sword"?"Kılıç":inventory[t]);
   bar.appendChild(slot);
  });
-}
-
-function updateHUD(){
- document.getElementById("health").textContent=health;
- document.getElementById("hunger").textContent=hunger;
- document.getElementById("enemyCount").textContent=zombies.length;
- drawBar();
 }
 
 document.addEventListener("keydown",e=>{
@@ -618,15 +210,14 @@ document.addEventListener("keydown",e=>{
 const keys={};
 let velocityY=0;
 let grounded=false;
+let health=20;
+let hunger=20;
+let dead=false;
 
-document.addEventListener("keydown",e=>{
- keys[e.code]=true;
-});
-document.addEventListener("keyup",e=>{
- keys[e.code]=false;
-});
+document.addEventListener("keydown",e=>keys[e.code]=true);
+document.addEventListener("keyup",e=>keys[e.code]=false);
 
-// BLOK KIRMA VE KOYMA
+// RAYCAST
 const raycaster=new THREE.Raycaster();
 const center=new THREE.Vector2(0,0);
 
@@ -634,44 +225,67 @@ document.addEventListener("mousedown",e=>{
  if(!controls.isLocked||dead)return;
 
  raycaster.setFromCamera(center,camera);
- const hits=raycaster.intersectObjects(blocks);
+ const hits=raycaster.intersectObjects(
+  [ground,dirt,...dynamicBlocks],false
+ );
 
  if(!hits.length)return;
 
  const hit=hits[0];
- const b=hit.object;
+ let x,y,z,type;
 
- if(e.button===0){
-  const type=b.userData.type;
-  if(inventory[type]!==undefined)
-  inventory[type]++;
-  removeBlock(b);
-  updateHUD();
+ if(hit.object===ground||hit.object===dirt){
+  const id=hit.instanceId;
+  if(id===undefined)return;
+  if(deadGround.has(id))return;
+
+  const p=coords[id];
+  x=p.x;
+  y=hit.object===ground?0:-1;
+  z=p.z;
+  type=hit.object===ground?"grass":"dirt";
+
+  if(e.button===0){
+   const empty=new THREE.Object3D();
+   empty.scale.set(0,0,0);
+   empty.updateMatrix();
+   hit.object.setMatrixAt(id,empty.matrix);
+   hit.object.instanceMatrix.needsUpdate=true;
+   deadGround.add(id);
+   inventory[type]++;
+   updateHUD();
+  }
+ }else{
+  const b=hit.object;
+  x=b.position.x;
+  y=b.position.y;
+  z=b.position.z;
+  type=b.userData.type;
+
+  if(e.button===0){
+   removeDynamic(b);
+   if(inventory[type]!==undefined)inventory[type]++;
+   updateHUD();
+  }
  }
 
  if(e.button===2&&selected!=="sword"){
-  const type=selected;
-  if(inventory[type]<=0)return;
+  if(inventory[selected]<=0)return;
 
-  const p=b.position.clone();
   const n=hit.face.normal;
+  const bx=Math.round(x+n.x);
+  const by=Math.round(y+n.y);
+  const bz=Math.round(z+n.z);
 
-  const x=Math.round(p.x+n.x);
-  const y=Math.round(p.y+n.y);
-  const z=Math.round(p.z+n.z);
-
-  // Oyuncunun içine blok koyma
-  const dx=x-camera.position.x;
-  const dz=z-camera.position.z;
+  const dx=bx-camera.position.x;
+  const dz=bz-camera.position.z;
 
   if(Math.abs(dx)<1&&Math.abs(dz)<1&&
-     y>=camera.position.y-2&&y<=camera.position.y)
-     return;
+     by>=0&&by<=camera.position.y)return;
 
-  if(addBlock(x,y,z,type)){
-   inventory[type]--;
-   updateHUD();
-  }
+  addBlock(bx,by,bz,selected);
+  inventory[selected]--;
+  updateHUD();
  }
 });
 
@@ -679,18 +293,18 @@ document.addEventListener("contextmenu",e=>e.preventDefault());
 
 // ZOMBİLER
 const zombies=[];
-const zombieMaterial=new THREE.MeshLambertMaterial({color:0x24952b});
+const zombieMat=new THREE.MeshLambertMaterial({color:0x22952b});
 const zombieGeo=new THREE.BoxGeometry(0.8,1.8,0.8);
 
 function createZombie(x,z){
- const zombie=new THREE.Mesh(zombieGeo,zombieMaterial);
+ const zombie=new THREE.Mesh(zombieGeo,zombieMat);
  zombie.position.set(x,1,z);
- scene.add(zombie);
  zombie.userData.cooldown=0;
+ scene.add(zombie);
  zombies.push(zombie);
 }
 
-for(let i=0;i<12;i++){
+for(let i=0;i<8;i++){
  createZombie(
   Math.random()*60-30,
   Math.random()*60-30
@@ -700,10 +314,10 @@ for(let i=0;i<12;i++){
 // KILIÇ
 const sword=new THREE.Group();
 const blade=new THREE.Mesh(
- new THREE.BoxGeometry(0.12,0.9,0.12),
- new THREE.MeshLambertMaterial({color:0xbbbbbb})
+ new THREE.BoxGeometry(0.12,0.8,0.12),
+ new THREE.MeshLambertMaterial({color:0xdddddd})
 );
-blade.position.y=0.5;
+blade.position.y=0.4;
 sword.add(blade);
 
 const handle=new THREE.Mesh(
@@ -712,69 +326,69 @@ const handle=new THREE.Mesh(
 );
 handle.position.y=-0.1;
 sword.add(handle);
+
 camera.add(sword);
 sword.position.set(0.55,-0.5,-0.8);
 scene.add(camera);
 
 let swordCooldown=0;
+let swing=0;
 
 function attack(){
- if(dead||swordCooldown>0)return;
+ if(!controls.isLocked||dead||swordCooldown>0)return;
  swordCooldown=0.5;
+ swing=0.25;
 
- sword.rotation.x=-1.3;
-
- zombies.forEach((z,i)=>{
-  if(z.position.distanceTo(camera.position)<3){
-   scene.remove(z);
+ for(let i=zombies.length-1;i>=0;i--){
+  if(zombies[i].position.distanceTo(camera.position)<3){
+   scene.remove(zombies[i]);
    zombies.splice(i,1);
   }
- });
+ }
+ updateHUD();
 }
 
-let attackAnimation=0;
-
-// AÇLIK VE CAN
+// AÇLIK
 setInterval(()=>{
  if(dead)return;
-
  if(hunger>0)hunger--;
  else health=Math.max(0,health-1);
+ checkDeath();
+ updateHUD();
+},20000);
 
- if(health<=0){
+function checkDeath(){
+ if(health<=0&&!dead){
   dead=true;
   controls.unlock();
   document.getElementById("dead").style.display="block";
  }
-
- updateHUD();
-},20000);
+}
 
 // GÜNDÜZ VE GECE
-let time=0;
-
-function updateDay(){
- time+=0.0003;
- const brightness=(Math.sin(time)+1)/2;
- sun.intensity=0.2+brightness*2;
+let day=0;
+function updateDay(dt){
+ day+=dt*0.025;
+ const brightness=(Math.sin(day)+1)/2;
+ sun.intensity=0.25+brightness*1.8;
  scene.background=new THREE.Color().setRGB(
-  0.04+brightness*0.48,
-  0.06+brightness*0.72,
-  0.12+brightness*0.82
+  0.05+brightness*0.48,
+  0.07+brightness*0.68,
+  0.15+brightness*0.78
  );
 }
 
 // OYUN DÖNGÜSÜ
-let last=performance.now();
+let previous=performance.now();
 
 function animate(now){
  requestAnimationFrame(animate);
-
- const dt=Math.min((now-last)/1000,0.05);
- last=now;
+ const dt=Math.min((now-previous)/1000,0.05);
+ previous=now;
 
  if(controls.isLocked&&!dead){
-  let speed=keys["ShiftLeft"]?8:5;
+
+  const speed=keys["ShiftLeft"]?9:5;
 
   if(keys["KeyW"])controls.moveForward(speed*dt);
   if(keys["KeyS"])controls.moveForward(-speed*dt);
@@ -795,53 +409,43 @@ function animate(now){
    grounded=true;
   }
 
-  // Dünya sınırı
-  camera.position.x=THREE.MathUtils.clamp(
-   camera.position.x,-49,49);
-  camera.position.z=THREE.MathUtils.clamp(
-   camera.position.z,-49,49);
+  camera.position.x=THREE.MathUtils.clamp(camera.position.x,-49,49);
+  camera.position.z=THREE.MathUtils.clamp(camera.position.z,-49,49);
 
-  // Zombiler
-  zombies.forEach(z=>{
-   const dir=new THREE.Vector3(
-    camera.position.x-z.position.x,0,
-    camera.position.z-z.position.z
-   );
-   const distance=dir.length();
+  // ZOMBİ TAKİBİ
+  for(const z of zombies){
+   const dx=camera.position.x-z.position.x;
+   const dz=camera.position.z-z.position.z;
+   const distance=Math.hypot(dx,dz);
 
-   if(distance>1.2){
-    dir.normalize();
-    z.position.addScaledVector(dir,1.5*dt);
+   if(distance>1.3){
+    z.position.x+=(dx/distance)*1.5*dt;
+    z.position.z+=(dz/distance)*1.5*dt;
    }else{
     z.userData.cooldown-=dt;
     if(z.userData.cooldown<=0){
      health=Math.max(0,health-1);
      z.userData.cooldown=1.2;
      updateHUD();
+     checkDeath();
     }
    }
-  });
-
-  if(health<=0&&!dead){
-   dead=true;
-   controls.unlock();
-   document.getElementById("dead").style.display="block";
   }
 
   if(swordCooldown>0)swordCooldown-=dt;
-  if(attackAnimation>0){
-   attackAnimation-=dt;
-   sword.rotation.x=THREE.MathUtils.lerp(
-    sword.rotation.x,0,dt*8
-   );
+  if(swing>0){
+   swing-=dt;
+   sword.rotation.x=-Math.sin(swing*12)*1.3;
+  }else{
+   sword.rotation.x=0;
   }
  }
 
- updateDay();
+ updateDay(dt);
  renderer.render(scene,camera);
 }
 
-animate(performance.now());
+requestAnimationFrame(animate);
 
 window.addEventListener("resize",()=>{
  camera.aspect=innerWidth/innerHeight;
@@ -853,4 +457,3 @@ updateHUD();
 </script>
 </body>
 </html>
-
